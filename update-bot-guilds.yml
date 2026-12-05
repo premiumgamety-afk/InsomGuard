@@ -1,0 +1,99 @@
+name: Обновить список серверов бота
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: bot-guilds
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Скачать список серверов бота
+        env:
+          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          """Скачивает список серверов бота и сохраняет его в bot-guilds.json (только ID серверов).
+
+          Токен берётся из секрета репозитория DISCORD_TOKEN и нигде не печатается и не сохраняется.
+          """
+          import json
+          import os
+          import sys
+          import time
+          import urllib.error
+          import urllib.request
+
+          OUT = "bot-guilds.json"
+          token = os.environ.get("DISCORD_TOKEN", "").strip()
+          if not token:
+              print("Секрет DISCORD_TOKEN не задан: пропускаю. Добавьте его в Settings -> Secrets and variables -> Actions.")
+              sys.exit(0)
+
+          ids, after = [], None
+          for _ in range(50):
+              url = "https://discord.com/api/v10/users/@me/guilds?limit=200" + (f"&after={after}" if after else "")
+              req = urllib.request.Request(url, headers={
+                  "Authorization": f"Bot {token}",
+                  "User-Agent": "DiscordBot (https://github.com/insomguard, 1.0)",
+              })
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as resp:
+                      page = json.load(resp)
+              except urllib.error.HTTPError as e:
+                  print(f"Discord ответил кодом {e.code}. Если 401, токен неверный или сброшен: обновите секрет DISCORD_TOKEN.")
+                  sys.exit(1)
+              ids += [g["id"] for g in page]
+              if len(page) < 200:
+                  break
+              after = page[-1]["id"]
+
+          ids = sorted(set(ids), key=int)
+
+          old = None
+          try:
+              with open(OUT, encoding="utf-8") as f:
+                  old = json.load(f).get("guilds")
+          except (OSError, ValueError):
+              pass
+
+          if old == ids:
+              print(f"Без изменений: серверов {len(ids)}.")
+              sys.exit(0)
+
+          with open(OUT, "w", encoding="utf-8") as f:
+              json.dump({"updated": int(time.time()), "guilds": ids}, f, indent=2)
+              f.write("\n")
+          print(f"Список обновлён: серверов {len(ids)}.")
+          PY
+
+      - name: Сохранить, если список изменился
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bot-guilds.json
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "Обновлён список серверов бота"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Обновить сайт
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "/repos/${{ github.repository }}/pages/builds" || true
