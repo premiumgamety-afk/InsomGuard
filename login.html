@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://cdn.discordapp.com data:; connect-src 'self' https://discord.com; style-src 'self'; script-src 'self'; base-uri 'self'; form-action 'none'">
+  <title>Вход: InsomGuard</title>
+  <meta name="description" content="InsomGuard защищает Discord-сервер от рейдов, спама, фишинга и попыток снести каналы.">
+  <meta name="theme-color" content="#0b0f24">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Перейти к содержимому</a>
+
+  <header class="top">
+    <a class="brand" href="index.html">
+      <img src="assets/logo.png" alt="" width="36" height="36">
+      <span>InsomGuard</span>
+    </a>
+    <nav class="top-nav" aria-label="Основная навигация">
+      <a class="btn btn-sm" href="login.html" data-guest-only>Войти</a>
+      <a class="link" href="dashboard.html" data-auth-only hidden>Личный кабинет</a>
+      <button class="btn btn-ghost btn-sm" type="button" data-logout data-auth-only hidden>Выйти</button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="auth">
+      <div class="auth-aside">
+        <h1>Войдите через Discord, чтобы увидеть свои серверы</h1>
+        <p class="lead">Отдельный пароль и регистрация не нужны: Discord сам подтвердит, кто вы, а сайт сразу покажет ваши серверы.</p>
+      </div>
+
+      <div class="auth-card login-card">
+        <h2>Вход</h2>
+        <p>Сайт получит только ваше имя и список серверов. Пароль от Discord он не увидит и ничего не хранит на сервере: данные остаются в вашем браузере до закрытия вкладки.</p>
+        <p class="notice" id="setup-warning" hidden>Сайт ещё не настроен: владельцу нужно вписать Application ID бота в файл <code>assets/config.js</code>.</p>
+        <button type="button" class="btn btn-lg btn-block" id="discord-login">Войти через Discord</button>
+
+        <details class="owner-info">
+          <summary>Настройка для владельца бота</summary>
+          <p>Добавьте этот адрес в Developer Portal, раздел OAuth2, поле Redirects:</p>
+          <code id="redirect-uri"></code>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>InsomGuard не связан с Discord Inc. У сайта нет своей базы: вход идёт через Discord, а данные остаются в вашем браузере до закрытия вкладки.</p>
+  </footer>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/common.js"></script>
+  <script src="assets/login.js"></script>
+</body>
+</html>
