@@ -7,5 +7,5 @@ window.INSOMGUARD = {
   botPermissions: "8",
   // Адрес API бота для настройки с сайта, например "https://api.example.com" (без слэша на конце).
   // Должен быть https: сайт открывается по https, и браузер блокирует запросы на http.
-  apiUrl: "https://insom.my.to"
+  apiUrl: "https://saline-irritably-purify.ngrok-free.dev"
 };
